@@ -1,13 +1,22 @@
 "use client";
 
 import React, { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { Code2, TrendingUp, Search, Sparkles, Check } from "lucide-react";
 import { SectionHead } from "@/components/ui/SectionHead";
 import { Button } from "@/components/ui/Button";
 import { CAPABILITIES } from "@/data/siteData";
 
+const CAPABILITY_ICONS: Record<string, React.ReactNode> = {
+  "web-development": <Code2 className="w-4 h-4" aria-hidden="true" />,
+  "digital-marketing": <TrendingUp className="w-4 h-4" aria-hidden="true" />,
+  "seo-optimization": <Search className="w-4 h-4" aria-hidden="true" />,
+  "brand-creative": <Sparkles className="w-4 h-4" aria-hidden="true" />,
+};
+
 export const InteractiveCapabilitiesSection: React.FC = () => {
   const [activeTab, setActiveTab] = useState<string>(CAPABILITIES[0].id);
+  const prefersReducedMotion = useReducedMotion();
 
   const currentCapability =
     CAPABILITIES.find((c) => c.id === activeTab) || CAPABILITIES[0];
@@ -22,7 +31,7 @@ export const InteractiveCapabilitiesSection: React.FC = () => {
           className="text-center mx-auto"
         />
 
-        {/* Capability Tabs */}
+        {/* Segmented Capability Switcher */}
         <div className="cap-tabs" role="tablist" aria-label="AXY Capabilities Explorer">
           {CAPABILITIES.map((cap) => {
             const isActive = cap.id === activeTab;
@@ -30,125 +39,126 @@ export const InteractiveCapabilitiesSection: React.FC = () => {
               <button
                 key={cap.id}
                 role="tab"
+                type="button"
                 aria-selected={isActive}
                 className={`cap-tab-btn ${isActive ? "active" : ""}`}
                 onClick={() => setActiveTab(cap.id)}
               >
-                <span>{cap.icon}</span>
+                <span className="shrink-0">{CAPABILITY_ICONS[cap.id] || cap.icon}</span>
                 <span>{cap.title}</span>
               </button>
             );
           })}
         </div>
 
-        {/* Interactive Panel Content */}
+        {/* Interactive Architectural Workbench */}
         <AnimatePresence mode="wait">
           <motion.div
             key={currentCapability.id}
-            initial={{ opacity: 0, y: 14 }}
+            initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -14 }}
-            transition={{ duration: 0.35, ease: [0.2, 0.75, 0.25, 1] }}
+            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -10 }}
+            transition={{ duration: prefersReducedMotion ? 0 : 0.28, ease: [0.2, 0.75, 0.25, 1] }}
             className="interactive-panel"
           >
             <div>
               <div className="flex items-center gap-3 mb-4">
-                <span className="w-9 h-9 rounded-xl bg-[#edf2ff] text-[#3563f5] font-bold grid place-items-center text-lg">
-                  {currentCapability.icon}
+                <span className="w-9 h-9 rounded-xl bg-[#edf2ff] text-[#3563f5] grid place-items-center shrink-0">
+                  {CAPABILITY_ICONS[currentCapability.id] || currentCapability.icon}
                 </span>
-                <span className="text-xs font-bold uppercase tracking-wider text-[#3563f5]">
-                  Architecture & Execution
+                <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#3563f5]">
+                  Architecture &amp; Execution
                 </span>
               </div>
 
-              <h3 className="font-heading text-2xl md:text-3xl font-semibold tracking-tight mb-4 text-[#101522]">
+              <h3 className="font-heading text-2xl md:text-3xl font-semibold tracking-tight mb-3.5 text-[#101522]">
                 {currentCapability.title}
               </h3>
 
-              <p className="text-sm leading-relaxed text-[#687184] mb-6">
+              <p className="text-sm leading-relaxed text-[#5c667a] mb-6">
                 {currentCapability.description}
               </p>
 
-              <div className="space-y-2.5 mb-8">
+              <div className="space-y-3 mb-7">
                 {currentCapability.features?.map((feature, i) => (
-                  <div key={i} className="flex items-center gap-3 text-xs text-[#1e293b]">
-                    <span className="w-4 h-4 rounded-full bg-[#3563f518] text-[#3563f5] text-[10px] font-bold flex items-center justify-center shrink-0">
-                      ✓
+                  <div key={i} className="flex items-center gap-3 text-[13px] text-[#1e293b]">
+                    <span className="w-5 h-5 rounded-full bg-[#3563f514] text-[#3563f5] flex items-center justify-center shrink-0">
+                      <Check className="w-3 h-3" aria-hidden="true" />
                     </span>
                     <span>{feature}</span>
                   </div>
                 ))}
               </div>
 
-              <div className="flex items-center gap-4 flex-wrap">
+              <div className="flex items-center gap-3.5 flex-wrap">
                 <Button variant="primary" href="#contact">
                   Consult our team
                 </Button>
                 {currentCapability.metrics && (
-                  <span className="text-xs font-semibold text-[#3563f5] bg-[#3563f512] px-3.5 py-2 rounded-full border border-[#3563f524]">
-                    Benchmark: {currentCapability.metrics}
+                  <span className="text-xs font-semibold text-[#3563f5] bg-[#3563f50f] px-3.5 py-2 rounded-full border border-[#3563f522]">
+                    Focus: {currentCapability.metrics}
                   </span>
                 )}
               </div>
             </div>
 
-            {/* Interactive Preview Mockup Window */}
+            {/* Conceptual Capability Preview Window (No fabricated metrics) */}
             <div className="interactive-screen">
               <div className="flex items-center justify-between pb-3 border-b border-[#233766]">
-                <div className="flex items-center gap-2">
-                  <div className="w-2.5 h-2.5 rounded-full bg-[#ff5f56]" />
-                  <div className="w-2.5 h-2.5 rounded-full bg-[#ffbd2e]" />
-                  <div className="w-2.5 h-2.5 rounded-full bg-[#27c93f]" />
+                <div className="flex items-center gap-1.5" aria-hidden="true">
+                  <div className="w-2 h-2 rounded-full bg-white/25" />
+                  <div className="w-2 h-2 rounded-full bg-white/25" />
+                  <div className="w-2 h-2 rounded-full bg-[#3563f5]" />
                 </div>
                 <div className="text-[11px] font-mono text-[#8eb4ff]">
-                  axy://{currentCapability.id}.engine
+                  axy://{currentCapability.id}.blueprint
                 </div>
-                <div className="text-[10px] text-[#607bb0]">v2.4</div>
+                <div className="text-[10px] font-mono text-[#7b96cf]">Preview</div>
               </div>
 
               <div className="py-6 font-mono text-xs">
                 {currentCapability.id === "web-development" && (
-                  <div className="space-y-2">
+                  <div className="space-y-2.5">
                     <p className="text-[#8eb4ff]">{"// Next.js App Router Architecture"}</p>
-                    <p className="text-[#cbd5e1]">
-                      export async function <span className="text-[#60a5fa]">GenerateSite</span>() &#123;
+                    <p className="text-[#e2e8f0]">
+                      export async function <span className="text-[#6e9aff]">BuildPlatform</span>() &#123;
                     </p>
-                    <p className="pl-4 text-[#94a3b8]">
-                      performanceScore: <span className="text-[#34d399]">99/100</span>,
+                    <p className="pl-4 text-[#9cb0d8]">
+                      architecture: <span className="text-[#a3c4ff]">&quot;responsive-first&quot;</span>,
                     </p>
-                    <p className="pl-4 text-[#94a3b8]">
-                      responsiveBreakpoints: [&apos;mobile&apos;, &apos;tablet&apos;, &apos;desktop&apos;],
+                    <p className="pl-4 text-[#9cb0d8]">
+                      stack: [&apos;Next.js&apos;, &apos;TypeScript&apos;, &apos;Tailwind&apos;],
                     </p>
-                    <p className="pl-4 text-[#94a3b8]">
-                      hydration: <span className="text-[#f59e0b]">&quot;instant-selective&quot;</span>
+                    <p className="pl-4 text-[#9cb0d8]">
+                      focus: <span className="text-[#76a1ff]">&quot;conversion-ready-flows&quot;</span>
                     </p>
-                    <p className="text-[#cbd5e1]">&#125;</p>
+                    <p className="text-[#e2e8f0]">&#125;</p>
                   </div>
                 )}
 
                 {currentCapability.id === "digital-marketing" && (
-                  <div className="space-y-3">
-                    <div className="flex justify-between text-[11px] text-[#94a3b8]">
-                      <span>Live Channel Blend</span>
-                      <span className="text-[#34d399]">Active Optimization</span>
+                  <div className="space-y-3.5">
+                    <div className="flex justify-between text-[11px] text-[#9cb0d8]">
+                      <span>Campaign Structure</span>
+                      <span className="text-[#8cb0ff]">Full-Funnel</span>
                     </div>
-                    <div className="space-y-2">
+                    <div className="space-y-2.5">
                       <div>
-                        <div className="flex justify-between text-[10px] mb-1 text-[#cbd5e1]">
+                        <div className="flex justify-between text-[10.5px] mb-1.5 text-[#dce5f8]">
                           <span>Google Search Intent</span>
-                          <span>4.2x ROAS</span>
+                          <span className="text-[#76a1ff]">High-Intent Capture</span>
                         </div>
-                        <div className="h-2 rounded-full bg-[#1e293b] overflow-hidden">
-                          <div className="h-full bg-gradient-to-r from-[#3563f5] to-[#76a1ff] w-[88%]" />
+                        <div className="h-1.5 rounded-full bg-[#172342] overflow-hidden">
+                          <div className="h-full bg-gradient-to-r from-[#3563f5] to-[#76a1ff] w-[82%]" />
                         </div>
                       </div>
                       <div>
-                        <div className="flex justify-between text-[10px] mb-1 text-[#cbd5e1]">
-                          <span>Meta Retargeting</span>
-                          <span>3.8x ROAS</span>
+                        <div className="flex justify-between text-[10.5px] mb-1.5 text-[#dce5f8]">
+                          <span>Meta Audience Retargeting</span>
+                          <span className="text-[#76a1ff]">Creative Testing</span>
                         </div>
-                        <div className="h-2 rounded-full bg-[#1e293b] overflow-hidden">
-                          <div className="h-full bg-gradient-to-r from-[#3563f5] to-[#76a1ff] w-[76%]" />
+                        <div className="h-1.5 rounded-full bg-[#172342] overflow-hidden">
+                          <div className="h-full bg-gradient-to-r from-[#3563f5] to-[#76a1ff] w-[68%]" />
                         </div>
                       </div>
                     </div>
@@ -157,50 +167,64 @@ export const InteractiveCapabilitiesSection: React.FC = () => {
 
                 {currentCapability.id === "seo-optimization" && (
                   <div className="space-y-3">
-                    <div className="p-3 rounded-lg bg-[#14234b] border border-[#274488]">
-                      <div className="text-[10px] text-[#8cb0ff] uppercase tracking-wider mb-1">
-                        Core Web Vitals Status
+                    <div className="p-3.5 rounded-xl bg-[#111e40] border border-[#233766]">
+                      <div className="text-[10px] text-[#8cb0ff] uppercase tracking-wider mb-2">
+                        Technical Search Foundations
                       </div>
                       <div className="grid grid-cols-3 gap-2 text-center pt-1">
-                        <div>
-                          <div className="text-[#34d399] font-bold text-sm">0.7s</div>
-                          <div className="text-[9px] text-[#94a3b8]">LCP</div>
+                        <div className="py-1.5 px-1 rounded-lg bg-[#0b142d] border border-white/5">
+                          <div className="text-[#8cb0ff] font-bold text-xs">Speed</div>
+                          <div className="text-[9.5px] text-[#94a3b8] mt-0.5">Core Vitals</div>
                         </div>
-                        <div>
-                          <div className="text-[#34d399] font-bold text-sm">18ms</div>
-                          <div className="text-[9px] text-[#94a3b8]">INP</div>
+                        <div className="py-1.5 px-1 rounded-lg bg-[#0b142d] border border-white/5">
+                          <div className="text-[#8cb0ff] font-bold text-xs">Schema</div>
+                          <div className="text-[9.5px] text-[#94a3b8] mt-0.5">Structured Data</div>
                         </div>
-                        <div>
-                          <div className="text-[#34d399] font-bold text-sm">0.001</div>
-                          <div className="text-[9px] text-[#94a3b8]">CLS</div>
+                        <div className="py-1.5 px-1 rounded-lg bg-[#0b142d] border border-white/5">
+                          <div className="text-[#8cb0ff] font-bold text-xs">Local</div>
+                          <div className="text-[9.5px] text-[#94a3b8] mt-0.5">Business Profile</div>
                         </div>
                       </div>
                     </div>
-                    <div className="text-[11px] text-[#94a3b8]">
-                      ✓ Rich Snippets &bull; Local Citations &bull; High-Intent Keywords
+                    <div className="text-[11px] text-[#9cb0d8]">
+                      ✓ Semantic HTML &bull; On-Page Hierarchy &bull; Intent Mapping
                     </div>
                   </div>
                 )}
 
                 {currentCapability.id === "brand-creative" && (
-                  <div className="space-y-3">
-                    <div className="text-[11px] text-[#94a3b8] mb-2">Design Tokens & Identity Assets</div>
-                    <div className="flex items-center gap-2">
-                      <div className="w-8 h-8 rounded-lg bg-[#3563f5]" title="Primary Blue" />
-                      <div className="w-8 h-8 rounded-lg bg-[#76a1ff]" title="Accent Blue" />
-                      <div className="w-8 h-8 rounded-lg bg-[#080d1b] border border-[#233766]" title="Night Navy" />
-                      <div className="w-8 h-8 rounded-lg bg-[#f18b68]" title="Warm Accent" />
+                  <div className="space-y-3.5">
+                    <div className="text-[11px] text-[#9cb0d8]">
+                      Design Tokens &amp; Identity System
                     </div>
-                    <div className="text-[11px] text-[#e2e8f0] font-heading font-bold pt-1">
-                      Space Grotesk + DM Sans System
+                    <div className="flex items-center gap-2.5">
+                      <div
+                        className="w-8 h-8 rounded-lg bg-[#3563f5] border border-white/15"
+                        title="Cobalt Blue"
+                      />
+                      <div
+                        className="w-8 h-8 rounded-lg bg-[#76a1ff] border border-white/15"
+                        title="Ice Blue"
+                      />
+                      <div
+                        className="w-8 h-8 rounded-lg bg-[#080d1b] border border-[#2c437d]"
+                        title="Midnight Navy"
+                      />
+                      <div
+                        className="w-8 h-8 rounded-lg bg-[#f5f7fb] border border-white/20"
+                        title="Clean Neutral"
+                      />
+                    </div>
+                    <div className="text-xs text-[#e2e8f0] font-heading font-semibold pt-1">
+                      Space Grotesk + DM Sans Typography
                     </div>
                   </div>
                 )}
               </div>
 
               <div className="flex items-center justify-between pt-3 border-t border-[#233766] text-[10px] text-[#8299cc]">
-                <span>Status: Optimized</span>
-                <span>Latency: 12ms</span>
+                <span>Illustrative capability view</span>
+                <span>AXY System Architecture</span>
               </div>
             </div>
           </motion.div>

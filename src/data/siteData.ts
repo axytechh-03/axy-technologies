@@ -1,9 +1,10 @@
-import { NavLink, CapabilityItem, ProcessStep, ProjectConcept, ImpactPillar, FaqItem } from "@/types";
+import { NavLink, CapabilityItem, ServiceOfferingItem, ProcessStep, ProjectConcept, ImpactPillar, FaqItem } from "@/types";
 
 export const NAV_LINKS: NavLink[] = [
   { label: "Home", href: "#home" },
   { label: "About", href: "#about" },
   { label: "Services", href: "#services" },
+  { label: "Deep-Dive", href: "#engine" },
   { label: "Process", href: "#process" },
   { label: "Our Work", href: "#work" },
   { label: "Contact", href: "#contact" },
@@ -84,68 +85,91 @@ export const PROCESS_STEPS: ProcessStep[] = [
   {
     step: "01",
     title: "Discover",
-    description: "We learn about your business, audience and goals.",
+    description: "Understand your goals, needs, brand positioning and target audience.",
+    focus: "Discovery & Audit",
+    deliverable: "Business & Digital Brief",
   },
   {
     step: "02",
     title: "Plan",
-    description: "We shape the right strategy, scope and direction.",
+    description: "Define the system architecture, visual direction, scope and timeline.",
+    focus: "Architecture & Roadmap",
+    deliverable: "Wireframes & Technical Plan",
   },
   {
     step: "03",
     title: "Create",
-    description: "We design and develop with care and purpose.",
+    description: "Design interfaces, engineer responsive code and build campaign assets.",
+    focus: "Design & Engineering",
+    deliverable: "Interactive Build & QA",
   },
   {
     step: "04",
-    title: "Launch",
-    description: "We test, refine and prepare your solution to go live.",
-  },
-  {
-    step: "05",
-    title: "Improve",
-    description: "We learn from performance and identify what's next.",
+    title: "Deliver",
+    description: "Launch with confidence, configure integrations and support your growth.",
+    focus: "Launch & Continuity",
+    deliverable: "Live Deployment & Handover",
   },
 ];
 
 export const PROJECTS: ProjectConcept[] = [
   {
     id: "bhavatarini-catering",
-    category: "Catering Website / Business Website",
+    category: "Website Development · Enquiry Experience",
     title: "Bhavatarini Catering Service",
     description:
-      "A responsive catering business website designed and developed for Bhavatarini Catering Service. Built with a signature royal-green and warm gold visual identity, showcasing traditional South Indian culinary menus, corporate catering packages, and a streamlined enquiry flow.",
-    tags: "Royal-green & gold identity · Menu presentation · Enquiry flows",
+      "A business website experience designed and built to showcase traditional South Indian catering menus, packages and streamline direct client enquiries.",
+    tags: "WEBSITE DEVELOPMENT · ENQUIRY EXPERIENCE",
     theme: "bhavatarini",
-    browserTitle: "Bhavatarini Catering",
-    browserSubtitle: "Good Food. Beautifully Served.",
+    browserTitle: "Bhavatarini Catering Service",
+    browserSubtitle: "Good Food. Beautifully Served. Every Occasion.",
     isConcept: false,
-    previewImage: "/images/traditional-meals.jpg",
+    previewImage: "/images/projects/bhavatarini-showcase.jpg",
+    secondaryImage: "/images/traditional-meals.jpg",
+    techLabels: ["Responsive UI", "Menu Presentation", "Enquiry Workflow"],
+    highlights: [
+      "Split-panel hero pairing brand editorial typography with culinary photography",
+      "Clear corporate & event catering request-a-quote journey",
+      "Responsive layout tailored for desktop and mobile discovery",
+    ],
   },
   {
     id: "velavan-catering",
-    category: "Catering Website / Brand Experience",
+    category: "Website Development · Gallery & Bilingual UI",
     title: "Velavan Catering Service",
     description:
-      "A dedicated digital brand experience created for Velavan Catering Service. Highlights grand wedding celebration feasts, South Indian banana leaf virundhu traditions, and an intuitive banquet reservation journey.",
-    tags: "Brand storytelling · Grand feast presentation · Luxury hospitality UI",
+      "A responsive hospitality website featuring celebration banquet storytelling, curated event photography galleries, and streamlined enquiry pathways.",
+    tags: "WEBSITE DEVELOPMENT · MENU EXPERIENCE",
     theme: "velavan",
-    browserTitle: "Velavan Catering",
-    browserSubtitle: "Grand Feasts, Timeless Hospitality",
+    browserTitle: "Velavan Catering Service",
+    browserSubtitle: "Moments We've Catered.",
     isConcept: false,
-    previewImage: "/images/velavan-preview.png",
+    previewImage: "/images/projects/velavan-gallery.jpg",
+    secondaryImage: "/images/velavan-preview.png",
+    techLabels: ["Editorial Gallery", "Responsive Web", "Enquiry Integration"],
+    highlights: [
+      "Curated asymmetric visual gallery highlighting hospitality & feast setups",
+      "Structured story, services, clients, and menu navigation",
+      "Dual-language accessibility selector and instant enquiry prompt",
+    ],
   },
   {
     id: "personal-portfolio",
-    category: "Personal Portfolio / Creative Website",
-    title: "Kaelen Ross — Personal Portfolio",
+    category: "UI / UX Design · Concept Project",
+    title: "Kaelen Ross (Concept)",
     description:
-      "A contemporary personal portfolio concept designed for an independent product designer and creative director. Demonstrates editorial dark-mode aesthetics, interactive case study showcases, spatial typography, and refined interaction design.",
-    tags: "Interaction design · Creative engineering · Personal brand",
+      "A personal portfolio concept exploring refined typography, architectural dark-mode presentation, and modular case study interaction design.",
+    tags: "UI / UX DESIGN · CONCEPT PROJECT",
     theme: "portfolio",
     browserTitle: "Kaelen Ross Studio",
-    browserSubtitle: "Principal Product Designer & Technologist",
+    browserSubtitle: "Product Design & Digital Systems Concept",
     isConcept: true,
+    techLabels: ["UI / UX Design", "Editorial Concept", "Interaction Study"],
+    highlights: [
+      "Exploratory visual concept focused on editorial hierarchy and pacing",
+      "Interactive dark-surface layout pairing monospace metadata with clean grids",
+      "Clearly labeled concept study demonstrating studio UI direction",
+    ],
   },
 ];
 
@@ -197,5 +221,81 @@ export const FAQ_ITEMS: FaqItem[] = [
     question: "Do you offer ongoing post-launch maintenance and support?",
     answer:
       "Yes. Once your solution goes live, we provide continuous monitoring, hosting optimization, technical maintenance, security patching, and iterative feature enhancements to ensure your platform keeps pacing your business growth.",
+  },
+];
+
+export const SERVICES_OFFERINGS: ServiceOfferingItem[] = [
+  {
+    id: "website-development",
+    number: "01",
+    category: "Core Web Solutions",
+    badge: "PRIMARY DEVELOPMENT OFFERING",
+    title: "Website Development",
+    description:
+      "Build a strong digital presence with modern, responsive websites designed around your business, your brand and your customers.",
+    mobileDescription: "Modern websites built for your business.",
+    capabilities: [
+      "Business and corporate websites",
+      "E-commerce websites",
+      "Responsive web design",
+      "Website redesign and optimisation",
+      "Enquiry and contact integrations",
+    ],
+    ctaLabel: "Discuss your website project",
+    enquiryService: "Website development",
+  },
+  {
+    id: "digital-marketing",
+    number: "02",
+    category: "Paid Advertising",
+    title: "Digital Marketing",
+    description:
+      "Reach relevant audiences and create opportunities for your business through thoughtfully planned digital advertising campaigns.",
+    mobileDescription: "Campaigns that connect brands with audiences.",
+    capabilities: [
+      "Meta advertising",
+      "Google advertising",
+      "Campaign planning and setup",
+      "Audience targeting",
+      "Campaign monitoring and optimisation",
+    ],
+    ctaLabel: "Discuss your marketing goals",
+    enquiryService: "Digital marketing / Meta Ads",
+  },
+  {
+    id: "seo-optimization",
+    number: "03",
+    category: "Organic Visibility",
+    title: "SEO Optimisation",
+    description:
+      "Improve your website's search visibility through structured optimisation that helps potential customers discover your business.",
+    mobileDescription: "Improve search visibility and discoverability.",
+    capabilities: [
+      "Technical SEO",
+      "On-page optimisation",
+      "Local SEO",
+      "Keyword research",
+      "Search performance monitoring",
+    ],
+    ctaLabel: "Improve your online visibility",
+    enquiryService: "SEO optimization",
+  },
+  {
+    id: "brand-creative",
+    number: "04",
+    category: "Visual Identity",
+    title: "Brand Identity & Creative Design",
+    description:
+      "Create a consistent and recognisable brand through thoughtful visual identities and creative digital communication.",
+    mobileDescription: "Build a distinctive and consistent brand.",
+    capabilities: [
+      "Logo and brand identity",
+      "Social media creatives",
+      "Promotional designs",
+      "Marketing campaign creatives",
+      "Visual brand consistency",
+    ],
+    ctaLabel: "Discuss your creative project",
+    enquiryService: "Branding and creative",
   },
 ];

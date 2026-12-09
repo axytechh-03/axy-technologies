@@ -14,10 +14,25 @@ export interface CapabilityItem {
   metrics?: string;
 }
 
+export interface ServiceOfferingItem {
+  id: string;
+  number: string;
+  category: string;
+  badge?: string;
+  title: string;
+  description: string;
+  mobileDescription: string;
+  capabilities: string[];
+  ctaLabel: string;
+  enquiryService: string;
+}
+
 export interface ProcessStep {
   step: string;
   title: string;
   description: string;
+  focus: string;
+  deliverable: string;
 }
 
 export interface ProjectConcept {
@@ -31,6 +46,9 @@ export interface ProjectConcept {
   browserTitle: string;
   browserSubtitle: string;
   previewImage?: string;
+  secondaryImage?: string;
+  techLabels: string[];
+  highlights: string[];
 }
 
 export interface ImpactPillar {

@@ -1,25 +1,129 @@
-import React from "react";
-import { SectionHead } from "@/components/ui/SectionHead";
+"use client";
+
+import React, { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { Search, Map, Code2, Rocket } from "lucide-react";
 import { PROCESS_STEPS } from "@/data/siteData";
 
-export const ProcessSection: React.FC = () => {
-  return (
-    <section className="section process" id="process">
-      <div className="wrap">
-        <SectionHead
-          eyebrow="The AXY approach"
-          title="Clear thinking. Thoughtful execution."
-          description="A collaborative process designed to keep every project focused, transparent and moving in the right direction."
-        />
+gsap.registerPlugin(ScrollTrigger);
 
-        <div className="process-grid">
-          {PROCESS_STEPS.map((step) => (
-            <div key={step.step} className="step group">
-              <div className="step-number">{step.step}</div>
-              <h3>{step.title}</h3>
-              <p>{step.description}</p>
-            </div>
-          ))}
+const STEP_ICONS = [
+  <Search key="01" className="w-5 h-5" aria-hidden="true" />,
+  <Map key="02" className="w-5 h-5" aria-hidden="true" />,
+  <Code2 key="03" className="w-5 h-5" aria-hidden="true" />,
+  <Rocket key="04" className="w-5 h-5" aria-hidden="true" />,
+];
+
+export const ProcessSection: React.FC = () => {
+  const sectionRef = useRef<HTMLElement>(null);
+  const [activeIndex, setActiveIndex] = useState<number>(0);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || typeof window === "undefined") return;
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reducedMotion) return;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        ".process-track-fill",
+        { scaleX: 0 },
+        {
+          scaleX: 1,
+          ease: "none",
+          scrollTrigger: {
+            trigger: el,
+            start: "top 75%",
+            end: "bottom 65%",
+            scrub: 0.6,
+          },
+        }
+      );
+
+      gsap.fromTo(
+        ".process-step-card",
+        { y: 22, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.55,
+          stagger: 0.1,
+          ease: "power2.out",
+          scrollTrigger: {
+            trigger: el,
+            start: "top 78%",
+            once: true,
+          },
+        }
+      );
+    }, el);
+
+    return () => ctx.revert();
+  }, []);
+
+  const currentStep = PROCESS_STEPS[activeIndex] || PROCESS_STEPS[0];
+
+  return (
+    <section ref={sectionRef} className="section process-section" id="process">
+      <div className="wrap">
+        <div className="process-head">
+          <div>
+            <span className="eyebrow">Our process</span>
+            <h2>
+              A clear path from{" "}
+              <span className="grad-text">idea to impact.</span>
+            </h2>
+          </div>
+          <p className="process-copy">
+            A simple, transparent and collaborative process that turns your vision
+            into a digital experience.
+          </p>
+        </div>
+
+        {/* Connected Scroll-Driven Journey */}
+        <div className="process-journey">
+          <div className="process-track" aria-hidden="true">
+            <div className="process-track-fill" />
+          </div>
+
+          <div className="process-steps-grid">
+            {PROCESS_STEPS.map((step, idx) => {
+              const isActive = idx === activeIndex;
+              return (
+                <button
+                  key={step.step}
+                  type="button"
+                  onMouseEnter={() => setActiveIndex(idx)}
+                  onFocus={() => setActiveIndex(idx)}
+                  onClick={() => setActiveIndex(idx)}
+                  className={`process-step-card ${isActive ? "active" : ""}`}
+                  aria-current={isActive ? "step" : undefined}
+                >
+                  <div className="process-orb">
+                    <span className="process-orb-icon">{STEP_ICONS[idx]}</span>
+                    <span className="process-orb-badge">{step.step}</span>
+                  </div>
+
+                  <h3>
+                    {step.step}. {step.title}
+                  </h3>
+                  <p>{step.description}</p>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Interactive Stage Inspector Readout */}
+        <div className="process-detail-bar" aria-live="polite">
+          <div className="process-detail-stage">
+            <span className="process-detail-tag">Phase {currentStep.step}</span>
+            <strong>{currentStep.focus}</strong>
+          </div>
+          <p className="process-detail-text">{currentStep.description}</p>
+          <span className="process-deliverable">{currentStep.deliverable}</span>
         </div>
       </div>
     </section>

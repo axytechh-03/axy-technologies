@@ -1,26 +1,134 @@
 "use client";
 
-import React, { useRef, useState, useCallback } from "react";
-import { motion } from "framer-motion";
+import React, { useState, useRef, useCallback, useEffect } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+import { Code2, TrendingUp, Search, Sparkles } from "lucide-react";
+import { HeroScene3D } from "@/components/visuals/HeroScene3D";
+
+interface Pathway {
+  id: string;
+  d: string;
+  hubX: number;
+  hubY: number;
+  endX: number;
+  endY: number;
+  delay: string;
+}
+
+interface StageGeometry {
+  width: number;
+  height: number;
+  paths: Pathway[];
+}
 
 export const HeroVisual: React.FC = () => {
   const stageRef = useRef<HTMLDivElement>(null);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const tagRefs = useRef<Array<HTMLDivElement | null>>([null, null, null, null]);
+  const pointerRef = useRef({ x: 0, y: 0 });
+  const prefersReducedMotion = useReducedMotion();
   const [tilt, setTilt] = useState({ rotateX: 0, rotateY: 0 });
+  const [stageGeom, setStageGeom] = useState<StageGeometry>({
+    width: 540,
+    height: 460,
+    paths: [],
+  });
 
-  const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
-    if (typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches) return;
-    if (!stageRef.current) return;
-    const rect = stageRef.current.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    const centerX = rect.width / 2;
-    const centerY = rect.height / 2;
-    const rotateX = -((y - centerY) / centerY) * 12;
-    const rotateY = ((x - centerX) / centerX) * 12;
-    setTilt({ rotateX, rotateY });
+  const computePathways = useCallback(() => {
+    const wrap = wrapRef.current;
+    if (!wrap) return;
+    const width = wrap.clientWidth || 540;
+    const height = wrap.clientHeight || 460;
+    const cx = width / 2;
+    const cy = height / 2;
+    const coreAnchorRadius = Math.min(width, height) * 0.145;
+
+    const computed: Pathway[] = [];
+    tagRefs.current.forEach((tag, idx) => {
+      if (!tag) return;
+      const tx = tag.offsetLeft + tag.offsetWidth / 2;
+      const ty = tag.offsetTop + tag.offsetHeight / 2;
+      const dx = tx - cx;
+      const dy = ty - cy;
+      const dist = Math.hypot(dx, dy) || 1;
+      const ux = dx / dist;
+      const uy = dy / dist;
+
+      // Start on outer lattice perimeter, terminate neatly inside the capability card edge
+      const hubX = cx + ux * coreAnchorRadius;
+      const hubY = cy + uy * coreAnchorRadius;
+      const endX = tx - ux * Math.min(tag.offsetWidth * 0.3, 30);
+      const endY = ty - uy * Math.min(tag.offsetHeight * 0.24, 10);
+
+      // Gentle outward organic curve symmetric around the horizontal axis
+      const midX = (hubX + endX) / 2;
+      const midY = (hubY + endY) / 2;
+      const bow = (idx === 0 || idx === 3 ? -1 : 1) * Math.min(width * 0.045, 22);
+      const ctrlX = midX - uy * bow;
+      const ctrlY = midY + ux * bow;
+
+      computed.push({
+        id: `sig-${idx}`,
+        d: `M ${hubX.toFixed(1)} ${hubY.toFixed(1)} Q ${ctrlX.toFixed(1)} ${ctrlY.toFixed(1)} ${endX.toFixed(1)} ${endY.toFixed(1)}`,
+        hubX,
+        hubY,
+        endX,
+        endY,
+        delay: `${(idx * 1.15).toFixed(2)}s`,
+      });
+    });
+
+    setStageGeom({ width, height, paths: computed });
   }, []);
 
-  const handleMouseLeave = useCallback(() => {
+  useEffect(() => {
+    const wrap = wrapRef.current;
+    if (!wrap) return;
+    const raf = requestAnimationFrame(computePathways);
+    const ro = new ResizeObserver(() => computePathways());
+    ro.observe(wrap);
+    tagRefs.current.forEach((t) => {
+      if (t) ro.observe(t);
+    });
+    return () => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+    };
+  }, [computePathways]);
+
+  const updatePointerFromClient = useCallback(
+    (clientX: number, clientY: number) => {
+      if (prefersReducedMotion || !stageRef.current) return;
+      const rect = stageRef.current.getBoundingClientRect();
+      const normX = (clientX - rect.left) / rect.width - 0.5;
+      const normY = (clientY - rect.top) / rect.height - 0.5;
+
+      pointerRef.current = { x: normX * 2, y: normY * 2 };
+      setTilt({
+        rotateX: -normY * 12,
+        rotateY: normX * 12,
+      });
+    },
+    [prefersReducedMotion]
+  );
+
+  const handleMouseMove = useCallback(
+    (e: React.MouseEvent<HTMLDivElement>) => {
+      updatePointerFromClient(e.clientX, e.clientY);
+    },
+    [updatePointerFromClient]
+  );
+
+  const handleTouchMove = useCallback(
+    (e: React.TouchEvent<HTMLDivElement>) => {
+      const t = e.touches[0];
+      if (t) updatePointerFromClient(t.clientX, t.clientY);
+    },
+    [updatePointerFromClient]
+  );
+
+  const resetPointer = useCallback(() => {
+    pointerRef.current = { x: 0, y: 0 };
     setTilt({ rotateX: 0, rotateY: 0 });
   }, []);
 
@@ -28,120 +136,199 @@ export const HeroVisual: React.FC = () => {
     <div
       ref={stageRef}
       onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
+      onTouchMove={handleTouchMove}
+      onMouseLeave={resetPointer}
+      onTouchEnd={resetPointer}
       className="visual-stage select-none"
-      aria-label="Abstract AXY geometric brand visual"
-      style={{
-        perspective: "1000px",
-      }}
+      aria-label="AXY Technologies Connected 3D Digital Core Ecosystem"
     >
-      {/* Ambient Blue Radial Glow Behind Visual */}
-      <div
-        className="visual-glow absolute rounded-full pointer-events-none"
-        style={{
-          background: "radial-gradient(circle, rgba(53, 99, 245, 0.28) 0%, rgba(53, 99, 245, 0.05) 50%, transparent 70%)",
-          filter: "blur(40px)",
-        }}
-      />
+      {/* Adaptive Three.js 3D Digital Core Scene */}
+      <HeroScene3D pointerRef={pointerRef} />
 
-      {/* Tilt Wrapper with smooth spring / transition */}
+      {/* Controlled Ambient Electric Blue + Violet Aura Illumination */}
+      <div className="visual-glow" aria-hidden="true" />
+
+      {/* Concentric Orbital Layer behind 3D Digital Core */}
+      <div className="hero-orbit-layer" aria-hidden="true">
+        <div className="orbit" />
+        <div className="orbit two" />
+      </div>
+
+      {/* Perspective Overlay: Signal Pathways & Connected Capability Indicators */}
       <motion.div
-        className="relative w-full h-full flex items-center justify-center overflow-visible"
-        animate={{
-          rotateX: tilt.rotateX,
-          rotateY: tilt.rotateY,
-        }}
+        ref={wrapRef}
+        className="hero-perspective-wrap"
+        animate={
+          prefersReducedMotion
+            ? { rotateX: 0, rotateY: 0 }
+            : { rotateX: tilt.rotateX, rotateY: tilt.rotateY }
+        }
         transition={{
           type: "spring",
-          stiffness: 140,
-          damping: 18,
-          mass: 0.8,
+          stiffness: 150,
+          damping: 22,
+          mass: 0.75,
         }}
-        style={{
-          transformStyle: "preserve-3d",
-        }}
+        style={{ transformStyle: "preserve-3d" }}
       >
-        {/* Orbital Ring 1 - Solid with glowing nodes */}
-        <div className="orbit" aria-hidden="true" />
-
-        {/* Orbital Ring 2 - Reverse rotation */}
-        <div className="orbit two" aria-hidden="true" />
-
-        {/* Dashed Orbital Path */}
-        <div
-          className="orbit-dashed absolute rounded-full border border-dashed border-[#76a1ff30] pointer-events-none"
-          style={{
-            transform: "rotateX(72deg) rotateZ(15deg)",
-            animation: "orbit 45s linear infinite",
-          }}
-          aria-hidden="true"
-        />
-
-        {/* Floating Geometric Shards */}
-        <div
-          className="absolute -top-3 left-[20%] w-3 h-3 bg-gradient-to-tr from-[#3563f5] to-[#76a1ff] opacity-70 rotate-45 pointer-events-none animate-pulse"
-          aria-hidden="true"
-        />
-        <div
-          className="absolute bottom-14 right-[16%] w-2.5 h-2.5 bg-gradient-to-br from-[#f18b68] to-[#ffaa88] opacity-80 rotate-12 pointer-events-none"
-          style={{ animation: "tagfloat 6s ease-in-out infinite" }}
-          aria-hidden="true"
-        />
-        <div
-          className="absolute top-1/2 right-0 md:-right-4 w-2 h-2 bg-[#8cb0ff] rounded-full shadow-[0_0_12px_#3563f5] pointer-events-none hidden sm:block"
-          aria-hidden="true"
-        />
-
-        {/* Central Core Glassmorphism Card */}
-        <div className="core-card">
+        {/* Dynamic Signal Pathways Linking the 3D Digital Core to the 4 Capabilities */}
+        {stageGeom.paths.length > 0 && (
           <svg
-            className="core-logo"
-            viewBox="0 0 180 120"
+            className="core-signal-overlay"
+            viewBox={`0 0 ${stageGeom.width} ${stageGeom.height}`}
             fill="none"
-            aria-label="Abstract AXY symbol"
+            aria-hidden="true"
           >
-            {/* Light blue shard */}
-            <path d="M9 100 62 14h29L38 100H9Z" fill="#8CB0FF" />
-            {/* White center facet */}
-            <path d="m57 100 34-52 35 52H97L90 88l-8 12H57Z" fill="#fff" />
-            {/* Deep blue shard */}
-            <path d="m94 14 78 86h-36L58 14h36Z" fill="#3563F5" />
-            {/* Orange energetic accent shard */}
-            <path d="m26 100 18-28h26L52 100H26Z" fill="#f18b68" />
+            <defs>
+              <linearGradient id="coreSignalGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#8fb4ff" stopOpacity="0.95" />
+                <stop offset="55%" stopColor="#6186ff" stopOpacity="0.88" />
+                <stop offset="100%" stopColor="#a27cff" stopOpacity="0.92" />
+              </linearGradient>
+            </defs>
+
+            {stageGeom.paths.map((p) => (
+              <g key={p.id}>
+                <path d={p.d} className="core-signal-base" />
+                {!prefersReducedMotion && (
+                  <path
+                    d={p.d}
+                    className="core-signal-pulse"
+                    pathLength={100}
+                    style={{ animationDelay: p.delay }}
+                  />
+                )}
+                <circle cx={p.hubX} cy={p.hubY} r="2.2" className="core-signal-node" />
+              </g>
+            ))}
           </svg>
-        </div>
+        )}
 
-        {/* Floating Service Badge 1 - Top Left */}
-        <div className="float-tag tag-one">
-          <span className="tag-icon" aria-hidden="true">⌘</span>
-          <span>
-            <b>Web development</b>Built to perform
+        {/* Holographic Embedded AXY Identity inside the 3D Digital Core */}
+        <motion.div
+          className="digital-core-axy"
+          initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.92 }}
+          animate={
+            prefersReducedMotion
+              ? { opacity: 1, scale: 1 }
+              : {
+                  opacity: 1,
+                  scale: 1,
+                  rotateY: [-4, 4, -4],
+                  rotateX: [2, -2, 2],
+                }
+          }
+          transition={{
+            opacity: { duration: 0.7, ease: [0.16, 1, 0.3, 1] },
+            scale: { duration: 0.7, ease: [0.16, 1, 0.3, 1] },
+            rotateY: { duration: 9, repeat: Infinity, ease: "easeInOut" },
+            rotateX: { duration: 7.5, repeat: Infinity, ease: "easeInOut" },
+          }}
+        >
+          <span className="core-axy-extrude" aria-hidden="true">
+            AXY
           </span>
-        </div>
+          <span className="core-axy-face">AXY</span>
+          {!prefersReducedMotion && (
+            <span className="core-axy-sweep" aria-hidden="true">
+              AXY
+            </span>
+          )}
+        </motion.div>
 
-        {/* Floating Service Badge 2 - Top Right */}
-        <div className="float-tag tag-two">
-          <span className="tag-icon" aria-hidden="true">↗</span>
-          <span>
-            <b>Digital marketing</b>Made to connect
+        <motion.div
+          ref={(el) => {
+            tagRefs.current[0] = el;
+          }}
+          className="float-tag tag-one"
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.16 }}
+        >
+          <span className="tag-icon" aria-hidden="true">
+            <Code2 className="w-3.5 h-3.5" />
           </span>
-        </div>
+          <span>
+            <b>01 / BUILD</b>Web experiences
+          </span>
+        </motion.div>
 
-        {/* Floating Service Badge 3 - Bottom Left */}
-        <div className="float-tag tag-three">
-          <span className="tag-icon" aria-hidden="true">⌕</span>
-          <span>
-            <b>SEO strategy</b>Ready to be found
+        <motion.div
+          ref={(el) => {
+            tagRefs.current[1] = el;
+          }}
+          className="float-tag tag-two"
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.24 }}
+        >
+          <span className="tag-icon" aria-hidden="true">
+            <TrendingUp className="w-3.5 h-3.5" />
           </span>
-        </div>
+          <span>
+            <b>02 / REACH</b>Digital marketing
+          </span>
+        </motion.div>
 
-        {/* Floating Service Badge 4 - Bottom Right */}
-        <div className="float-tag tag-four">
-          <span className="tag-icon" aria-hidden="true">✳</span>
-          <span>
-            <b>Creative design</b>Made to stand out
+        <motion.div
+          ref={(el) => {
+            tagRefs.current[2] = el;
+          }}
+          className="float-tag tag-three"
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.32 }}
+        >
+          <span className="tag-icon" aria-hidden="true">
+            <Search className="w-3.5 h-3.5" />
           </span>
-        </div>
+          <span>
+            <b>03 / DISCOVER</b>Search visibility
+          </span>
+        </motion.div>
+
+        <motion.div
+          ref={(el) => {
+            tagRefs.current[3] = el;
+          }}
+          className="float-tag tag-four"
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.4 }}
+        >
+          <span className="tag-icon" aria-hidden="true">
+            <Sparkles className="w-3.5 h-3.5" />
+          </span>
+          <span>
+            <b>04 / EXPRESS</b>Brand &amp; creative
+          </span>
+        </motion.div>
+
+        {/* Live Telemetry Code Block (Desktop >= 1120px) */}
+        <motion.div
+          className="hero-terminal"
+          initial={prefersReducedMotion ? false : { opacity: 0, x: 18 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.65, delay: 0.35 }}
+          aria-hidden="true"
+        >
+          <div className="hero-term-head">
+            <span className="hero-term-dot" />
+            <span>axy://build</span>
+          </div>
+          <pre className="hero-term-code">
+            <span className="t-kw">const</span> vision = {"{"}
+            {"\n"}  design: <span className="t-str">&apos;purposeful&apos;</span>,
+            {"\n"}  tech: <span className="t-str">&apos;scalable&apos;</span>,
+            {"\n"}  growth: <span className="t-str">&apos;measurable&apos;</span>
+            {"\n"}
+            {"}"};
+          </pre>
+          <div className="hero-term-status">
+            <span className="hero-term-cursor" />
+            <span>compiling experience</span>
+          </div>
+        </motion.div>
       </motion.div>
     </div>
   );

@@ -18,35 +18,48 @@ export const SiteFooter: React.FC = () => {
   return (
     <footer className="footer">
       <div className="wrap footer-inner">
-        <BrandLogo />
+        <div className="footer-brand-col">
+          <BrandLogo />
+          <small>
+            © {year} AXY Technologies. Built with intention.
+          </small>
+        </div>
 
-        <small>
-          © {year} AXY Technologies. Built with intention.
-        </small>
+        <div className="footer-nav-col">
+          <span className="footer-col-label">Navigation</span>
+          <nav className="footer-nav" aria-label="Footer navigation">
+            <Link href="#about">About</Link>
+            <Link href="#services">Services</Link>
+            <Link href="#engine">Deep Dive</Link>
+            <Link href="#process">Process</Link>
+            <Link href="#work">Our Work</Link>
+            <Link href="#contact">Contact</Link>
+          </nav>
+        </div>
 
-        <div className="footer-links">
-          <Link href="#about">About</Link>
-          <Link href="#services">Services</Link>
-          <Link href="#process">Process</Link>
-          <Link href="#work">Our Work</Link>
-          <Link href="#contact">Contact</Link>
-          <a
-            href="mailto:axy.techh@gmail.com"
-            className="hover:text-white transition-colors"
-          >
-            axy.techh@gmail.com
-          </a>
-          <a
-            href="https://www.instagram.com/axy_technologies/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 hover:text-white transition-colors"
-            aria-label="AXY Technologies on Instagram"
-          >
-            <InstagramIcon className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>@axy_technologies</span>
-          </a>
-          <Link href="#home">Back to top ↑</Link>
+        <div className="footer-connect-col">
+          <span className="footer-col-label">Connect</span>
+          <div className="footer-contact-links">
+            <a
+              href="mailto:axy.techh@gmail.com"
+              className="footer-contact-link"
+            >
+              axy.techh@gmail.com
+            </a>
+            <a
+              href="https://www.instagram.com/axy_technologies/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="footer-contact-link"
+              aria-label="AXY Technologies on Instagram"
+            >
+              <InstagramIcon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>@axy_technologies</span>
+            </a>
+          </div>
+          <Link href="#home" className="footer-top-link">
+            Back to top ↑
+          </Link>
         </div>
       </div>
     </footer>

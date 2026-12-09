@@ -3,9 +3,9 @@ import Image from "next/image";
 
 /**
  * Root Route Loading Fallback (Next.js Suspense)
- * 
+ *
  * Provides an instantaneous circular emblem loading screen during Next.js route transitions
- * and server streaming. Reuses the exact original blue-and-orange AXY emblem asset.
+ * and server streaming. Reuses the exact original AXY emblem asset.
  */
 export default function RootLoading() {
   return (
@@ -13,14 +13,15 @@ export default function RootLoading() {
       className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-[#080D1B] select-none"
       role="status"
       aria-live="polite"
+      aria-label="Loading AXY Technologies"
     >
-      <div className="relative flex items-center justify-center w-[330px] sm:w-[410px] md:w-[450px] aspect-square">
-        {/* Subtle Radial Illumination */}
+      <div className="relative flex items-center justify-center w-[300px] sm:w-[390px] md:w-[440px] aspect-square">
+        {/* Subtle Cobalt Radial Illumination */}
         <div
           className="absolute inset-0 rounded-full pointer-events-none axy-radial-pulse"
           style={{
             background:
-              "radial-gradient(circle at 50% 50%, rgba(34, 88, 238, 0.26) 0%, rgba(209, 119, 92, 0.12) 38%, rgba(8, 13, 27, 0) 68%)",
+              "radial-gradient(circle at 50% 50%, rgba(53, 99, 245, 0.24) 0%, rgba(110, 154, 255, 0.08) 42%, rgba(8, 13, 27, 0) 70%)",
           }}
           aria-hidden="true"
         />
@@ -40,9 +41,9 @@ export default function RootLoading() {
               x2="100%"
               y2="100%"
             >
-              <stop offset="0%" stopColor="#d1775c" stopOpacity="0.95" />
-              <stop offset="25%" stopColor="#3563f5" stopOpacity="0.9" />
-              <stop offset="70%" stopColor="#2258ee" stopOpacity="0.25" />
+              <stop offset="0%" stopColor="#8db0ff" stopOpacity="0.95" />
+              <stop offset="35%" stopColor="#3563f5" stopOpacity="0.9" />
+              <stop offset="75%" stopColor="#2258ee" stopOpacity="0.22" />
               <stop offset="100%" stopColor="#3563f5" stopOpacity="0" />
             </linearGradient>
             <filter
@@ -52,7 +53,7 @@ export default function RootLoading() {
               width="140%"
               height="140%"
             >
-              <feGaussianBlur stdDeviation="3.5" result="blur" />
+              <feGaussianBlur stdDeviation="3" result="blur" />
               <feMerge>
                 <feMergeNode in="blur" />
                 <feMergeNode in="SourceGraphic" />
@@ -60,7 +61,6 @@ export default function RootLoading() {
             </filter>
           </defs>
 
-          {/* Outermost coordinate boundary */}
           <circle
             cx="250"
             cy="250"
@@ -70,16 +70,14 @@ export default function RootLoading() {
             strokeDasharray="2 14"
           />
 
-          {/* Guide circle */}
           <circle
             cx="250"
             cy="250"
             r="206"
-            stroke="rgba(255, 255, 255, 0.06)"
+            stroke="rgba(255, 255, 255, 0.07)"
             strokeWidth="1"
           />
 
-          {/* Thin animated circular progress ring */}
           <circle
             cx="250"
             cy="250"
@@ -92,24 +90,22 @@ export default function RootLoading() {
             filter="url(#axyRingGlowRoot)"
           />
 
-          {/* Counter-rotating dashed orbit */}
           <circle
             cx="250"
             cy="250"
             r="174"
-            stroke="rgba(53, 99, 245, 0.18)"
+            stroke="rgba(53, 99, 245, 0.2)"
             strokeWidth="1.2"
             strokeDasharray="4 8"
             className="axy-orbit-reverse"
           />
 
-          {/* Cardinal Ticks */}
           <line
             x1="250"
             y1="40"
             x2="250"
             y2="48"
-            stroke="rgba(209, 119, 92, 0.55)"
+            stroke="rgba(141, 176, 255, 0.65)"
             strokeWidth="1.5"
           />
           <line
@@ -137,7 +133,6 @@ export default function RootLoading() {
             strokeWidth="1.5"
           />
 
-          {/* Inner aperture boundary */}
           <circle
             cx="250"
             cy="250"
@@ -152,11 +147,11 @@ export default function RootLoading() {
         <div className="relative z-10 flex items-center justify-center axy-emblem-in">
           <Image
             src="/images/axy-emblem.png"
-            alt="AXY Emblem"
-            width={280}
-            height={87}
+            alt="AXY Technologies"
+            width={679}
+            height={211}
             priority
-            className="w-[180px] sm:w-[220px] md:w-[250px] h-auto object-contain select-none pointer-events-none drop-shadow-[0_8px_30px_rgba(24,79,224,0.4)]"
+            className="w-[170px] sm:w-[215px] md:w-[245px] h-auto object-contain select-none pointer-events-none drop-shadow-[0_8px_28px_rgba(53,99,245,0.42)]"
           />
         </div>
       </div>
