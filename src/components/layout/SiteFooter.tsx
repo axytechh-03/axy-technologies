@@ -2,11 +2,15 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import { motion } from "framer-motion";
 import { InstagramIcon } from "@/components/ui/InstagramIcon";
 import { BrandLogo } from "@/components/visuals/BrandLogo";
+import { AXY_EASE, AXY_VIEWPORT } from "@/lib/motion";
+import { useSafeReducedMotion } from "@/hooks/useSafeReducedMotion";
 
 export const SiteFooter: React.FC = () => {
   const [year, setYear] = useState<number>(2025);
+  const prefersReducedMotion = useSafeReducedMotion();
 
   useEffect(() => {
     const handle = requestAnimationFrame(() => {
@@ -16,7 +20,13 @@ export const SiteFooter: React.FC = () => {
   }, []);
 
   return (
-    <footer className="footer">
+    <motion.footer
+      className="footer"
+      initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+      whileInView={prefersReducedMotion ? undefined : { opacity: 1, y: 0 }}
+      viewport={AXY_VIEWPORT}
+      transition={{ duration: 0.45, ease: AXY_EASE }}
+    >
       <div className="wrap footer-inner">
         <div className="footer-brand-col">
           <BrandLogo />
@@ -62,6 +72,6 @@ export const SiteFooter: React.FC = () => {
           </Link>
         </div>
       </div>
-    </footer>
+    </motion.footer>
   );
 };

@@ -1,13 +1,16 @@
 "use client";
 
 import React, { useRef, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import { EnquiryForm } from "@/components/forms/EnquiryForm";
 import { ContactBackdropCanvas } from "@/components/visuals/ContactBackdropCanvas";
+import { KineticLine } from "@/components/ui/MotionPrimitives";
+import { AXY_EASE, AXY_VIEWPORT, fadeUpVariant } from "@/lib/motion";
+import { useSafeReducedMotion } from "@/hooks/useSafeReducedMotion";
 
 export const ContactSection: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = useSafeReducedMotion();
   const [pointerOffset, setPointerOffset] = useState({ x: 0, y: 0 });
 
   const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
@@ -30,12 +33,20 @@ export const ContactSection: React.FC = () => {
       <div className="contact-glow-bg" aria-hidden="true" />
 
       <div className="wrap contact-grid">
-        <div className="contact-intro">
+        <motion.div
+          className="contact-intro"
+          variants={prefersReducedMotion ? undefined : fadeUpVariant}
+          initial={prefersReducedMotion ? false : "hidden"}
+          whileInView={prefersReducedMotion ? undefined : "visible"}
+          viewport={AXY_VIEWPORT}
+          transition={{ ease: AXY_EASE }}
+        >
           <span className="eyebrow light">Have a project in mind?</span>
           <h2>
-            Let&apos;s make your
-            <br />
-            next move <span className="grad-text">meaningful.</span>
+            <KineticLine delay={0.04}>Let&apos;s make your</KineticLine>
+            <KineticLine delay={0.12}>
+              next move <span className="grad-text">meaningful.</span>
+            </KineticLine>
           </h2>
           <p className="contact-copy">
             Tell us a little about your business and what you&apos;re looking to achieve.
@@ -83,9 +94,17 @@ export const ContactSection: React.FC = () => {
               <b>Digital Product</b>
             </div>
           </motion.div>
-        </div>
+        </motion.div>
 
-        <EnquiryForm idPrefix="contact-" formId="contactForm" />
+        <motion.div
+          variants={prefersReducedMotion ? undefined : fadeUpVariant}
+          custom={0.08}
+          initial={prefersReducedMotion ? false : "hidden"}
+          whileInView={prefersReducedMotion ? undefined : "visible"}
+          viewport={AXY_VIEWPORT}
+        >
+          <EnquiryForm idPrefix="contact-" formId="contactForm" />
+        </motion.div>
       </div>
     </section>
   );

@@ -3,20 +3,25 @@
 import React, { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { AnimatePresence, motion } from "framer-motion";
 import { Search, Map, Code2, Rocket } from "lucide-react";
 import { PROCESS_STEPS } from "@/data/siteData";
+import { KineticLine } from "@/components/ui/MotionPrimitives";
+import { AXY_EASE } from "@/lib/motion";
+import { useSafeReducedMotion } from "@/hooks/useSafeReducedMotion";
 
 gsap.registerPlugin(ScrollTrigger);
 
 const STEP_ICONS = [
-  <Search key="01" className="w-5 h-5" aria-hidden="true" />,
-  <Map key="02" className="w-5 h-5" aria-hidden="true" />,
-  <Code2 key="03" className="w-5 h-5" aria-hidden="true" />,
-  <Rocket key="04" className="w-5 h-5" aria-hidden="true" />,
+  <Search key="discover" className="w-5 h-5" aria-hidden="true" />,
+  <Map key="plan" className="w-5 h-5" aria-hidden="true" />,
+  <Code2 key="create" className="w-5 h-5" aria-hidden="true" />,
+  <Rocket key="deliver" className="w-5 h-5" aria-hidden="true" />,
 ];
 
 export const ProcessSection: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
+  const prefersReducedMotion = useSafeReducedMotion();
   const [activeIndex, setActiveIndex] = useState<number>(0);
 
   useEffect(() => {
@@ -72,8 +77,9 @@ export const ProcessSection: React.FC = () => {
           <div>
             <span className="eyebrow">Our process</span>
             <h2>
-              A clear path from{" "}
-              <span className="grad-text">idea to impact.</span>
+              <KineticLine delay={0.04}>
+                A clear path from <span className="grad-text">idea to impact.</span>
+              </KineticLine>
             </h2>
           </div>
           <p className="process-copy">
@@ -93,7 +99,7 @@ export const ProcessSection: React.FC = () => {
               const isActive = idx === activeIndex;
               return (
                 <button
-                  key={step.step}
+                  key={step.title}
                   type="button"
                   onMouseEnter={() => setActiveIndex(idx)}
                   onFocus={() => setActiveIndex(idx)}
@@ -103,12 +109,9 @@ export const ProcessSection: React.FC = () => {
                 >
                   <div className="process-orb">
                     <span className="process-orb-icon">{STEP_ICONS[idx]}</span>
-                    <span className="process-orb-badge">{step.step}</span>
                   </div>
 
-                  <h3>
-                    {step.step}. {step.title}
-                  </h3>
+                  <h3>{step.title}</h3>
                   <p>{step.description}</p>
                 </button>
               );
@@ -117,14 +120,24 @@ export const ProcessSection: React.FC = () => {
         </div>
 
         {/* Interactive Stage Inspector Readout */}
-        <div className="process-detail-bar" aria-live="polite">
-          <div className="process-detail-stage">
-            <span className="process-detail-tag">Phase {currentStep.step}</span>
-            <strong>{currentStep.focus}</strong>
-          </div>
-          <p className="process-detail-text">{currentStep.description}</p>
-          <span className="process-deliverable">{currentStep.deliverable}</span>
-        </div>
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={currentStep.title}
+            initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+            transition={{ duration: prefersReducedMotion ? 0 : 0.22, ease: AXY_EASE }}
+            className="process-detail-bar"
+            aria-live="polite"
+          >
+            <div className="process-detail-stage">
+              <span className="process-detail-tag">{currentStep.title} stage</span>
+              <strong>{currentStep.focus}</strong>
+            </div>
+            <p className="process-detail-text">{currentStep.description}</p>
+            <span className="process-deliverable">{currentStep.deliverable}</span>
+          </motion.div>
+        </AnimatePresence>
       </div>
     </section>
   );

@@ -1,8 +1,15 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { motion, AnimatePresence } from "framer-motion";
+import { KineticLine } from "@/components/ui/MotionPrimitives";
+import { AXY_EASE, AXY_VIEWPORT, fadeUpVariant } from "@/lib/motion";
+import { useSafeReducedMotion } from "@/hooks/useSafeReducedMotion";
+
+gsap.registerPlugin(ScrollTrigger);
 import {
   Code2,
   TrendingUp,
@@ -105,10 +112,10 @@ const ENGINE_TABS: EngineConfig[] = [
 ];
 
 const STAGES = [
-  { num: "01", title: "Architecture", desc: "Plan the right digital structure", tab: "web" as EngineTabId },
-  { num: "02", title: "Development", desc: "Build responsive interactive code", tab: "marketing" as EngineTabId },
-  { num: "03", title: "Optimisation", desc: "Refine structure and visibility", tab: "seo" as EngineTabId },
-  { num: "04", title: "Launch", desc: "Align brand identity and launch", tab: "creative" as EngineTabId },
+  { id: "architecture", title: "Architecture", desc: "Plan the right digital structure", tab: "web" as EngineTabId },
+  { id: "development", title: "Development", desc: "Build responsive interactive code", tab: "marketing" as EngineTabId },
+  { id: "optimisation", title: "Optimisation", desc: "Refine structure and visibility", tab: "seo" as EngineTabId },
+  { id: "launch", title: "Launch", desc: "Align brand identity and launch", tab: "creative" as EngineTabId },
 ];
 
 const TAB_ICONS: Record<EngineTabId, React.ReactNode> = {
@@ -131,7 +138,9 @@ const BRAND_PALETTES = [
 ] as const;
 
 export const EngineeredImpactSection: React.FC = () => {
-  const prefersReducedMotion = useReducedMotion();
+  const sectionRef = useRef<HTMLElement>(null);
+  const manualLockRef = useRef<boolean>(false);
+  const prefersReducedMotion = useSafeReducedMotion();
   const [activeTab, setActiveTab] = useState<EngineTabId>("web");
   const [webStage, setWebStage] = useState<"wireframe" | "structure" | "ui">("ui");
   const [webViewport, setWebViewport] = useState<"desktop" | "mobile">("desktop");
@@ -141,6 +150,42 @@ export const EngineeredImpactSection: React.FC = () => {
   const [brandPaletteId, setBrandPaletteId] = useState<string>("axy");
   const [brandView, setBrandView] = useState<"system" | "social">("system");
   const [visibleLines, setVisibleLines] = useState<number>(7);
+
+  const handleManualTab = (tab: EngineTabId) => {
+    manualLockRef.current = true;
+    setActiveTab(tab);
+  };
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || typeof window === "undefined") return;
+
+    const tabOrder: EngineTabId[] = ["web", "marketing", "seo", "creative"];
+    const mm = gsap.matchMedia();
+
+    mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
+      ScrollTrigger.create({
+        trigger: el,
+        start: "top 64px",
+        end: "+=420",
+        pin: true,
+        pinSpacing: true,
+        anticipatePin: 1,
+        onUpdate: (self) => {
+          if (manualLockRef.current) return;
+          const idx = Math.min(3, Math.floor(self.progress * 3.99));
+          const targetTab = tabOrder[idx];
+          if (targetTab) setActiveTab((prev) => (prev === targetTab ? prev : targetTab));
+        },
+        onLeaveBack: () => {
+          manualLockRef.current = false;
+        },
+      });
+      ScrollTrigger.refresh();
+    });
+
+    return () => mm.revert();
+  }, []);
 
   const currentTab = ENGINE_TABS.find((t) => t.id === activeTab) || ENGINE_TABS[0];
   const currentSeoNode = SEO_NODES.find((n) => n.id === seoNodeId) || SEO_NODES[0];
@@ -170,21 +215,25 @@ export const EngineeredImpactSection: React.FC = () => {
   }, [activeTab, currentTab.codeLines.length, prefersReducedMotion]);
 
   return (
-    <section className="section engine-section" id="engine">
+    <section ref={sectionRef} className="section engine-section" id="engine">
       <div className="engine-radial-bg" aria-hidden="true" />
 
       <div className="wrap engine-grid">
         <motion.div
           className="engine-intro"
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
-          whileInView={prefersReducedMotion ? undefined : { opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.55 }}
+          variants={prefersReducedMotion ? undefined : fadeUpVariant}
+          initial={prefersReducedMotion ? false : "hidden"}
+          whileInView={prefersReducedMotion ? undefined : "visible"}
+          viewport={AXY_VIEWPORT}
+          transition={{ ease: AXY_EASE }}
         >
           <span className="eyebrow light">Interactive deep-dive</span>
 
           <h2>
-            Engineered for <span className="grad-text">impact</span> at every layer.
+            <KineticLine delay={0.04}>Engineered for</KineticLine>
+            <KineticLine delay={0.12}>
+              <span className="grad-text">impact</span> at every layer.
+            </KineticLine>
           </h2>
 
           <p className="engine-copy">
@@ -195,12 +244,14 @@ export const EngineeredImpactSection: React.FC = () => {
           <div className="engine-stage-list">
             {STAGES.map((st) => (
               <button
-                key={st.num}
+                key={st.id}
                 type="button"
-                onClick={() => setActiveTab(st.tab)}
+                onClick={() => handleManualTab(st.tab)}
                 className={`engine-stage-item ${st.tab === activeTab ? "highlighted" : ""}`}
               >
-                <span className="engine-stage-num">{st.num}</span>
+                <span className="engine-stage-icon" aria-hidden="true">
+                  {TAB_ICONS[st.tab]}
+                </span>
                 <div className="text-left">
                   <b>{st.title}</b>
                   <span>{st.desc}</span>
@@ -212,10 +263,12 @@ export const EngineeredImpactSection: React.FC = () => {
 
         <motion.div
           className="engine-bench"
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
-          whileInView={prefersReducedMotion ? undefined : { opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 0.6, delay: 0.08 }}
+          variants={prefersReducedMotion ? undefined : fadeUpVariant}
+          custom={0.08}
+          initial={prefersReducedMotion ? false : "hidden"}
+          whileInView={prefersReducedMotion ? undefined : "visible"}
+          viewport={AXY_VIEWPORT}
+          transition={{ ease: AXY_EASE }}
         >
           <div className="engine-tabs" role="tablist" aria-label="Technical Demonstrations">
             {ENGINE_TABS.map((tab) => {
@@ -226,7 +279,7 @@ export const EngineeredImpactSection: React.FC = () => {
                   type="button"
                   role="tab"
                   aria-selected={isActive}
-                  onClick={() => setActiveTab(tab.id)}
+                  onClick={() => handleManualTab(tab.id)}
                   className={`engine-tab ${isActive ? "active" : ""}`}
                 >
                   {TAB_ICONS[tab.id]}
@@ -259,7 +312,7 @@ export const EngineeredImpactSection: React.FC = () => {
                       initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -8 }}
-                      transition={{ duration: 0.25 }}
+                      transition={{ duration: prefersReducedMotion ? 0 : 0.24, ease: AXY_EASE }}
                       className="demo-web"
                     >
                       <div className="demo-controls">
@@ -343,7 +396,7 @@ export const EngineeredImpactSection: React.FC = () => {
                       initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -8 }}
-                      transition={{ duration: 0.25 }}
+                      transition={{ duration: prefersReducedMotion ? 0 : 0.24, ease: AXY_EASE }}
                       className="demo-mkt"
                     >
                       <div className="demo-controls">
@@ -402,7 +455,7 @@ export const EngineeredImpactSection: React.FC = () => {
                       initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -8 }}
-                      transition={{ duration: 0.25 }}
+                      transition={{ duration: prefersReducedMotion ? 0 : 0.24, ease: AXY_EASE }}
                       className="demo-seo"
                     >
                       <div className="ds-tree">
@@ -441,7 +494,7 @@ export const EngineeredImpactSection: React.FC = () => {
                       initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -8 }}
-                      transition={{ duration: 0.25 }}
+                      transition={{ duration: prefersReducedMotion ? 0 : 0.24, ease: AXY_EASE }}
                       className="demo-creative"
                     >
                       <div className="demo-controls">

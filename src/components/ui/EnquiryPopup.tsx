@@ -2,9 +2,10 @@
 
 import React, { useEffect, useState, useRef, useCallback } from "react";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
 import { EnquiryForm } from "@/components/forms/EnquiryForm";
+import { useSafeReducedMotion } from "@/hooks/useSafeReducedMotion";
 
 const POPUP_SESSION_KEY = "axy_enquiry_popup_shown";
 const SUBMITTED_SESSION_KEY = "axy_enquiry_submitted";
@@ -26,7 +27,7 @@ interface EnquiryPopupProps {
 
 export const EnquiryPopup: React.FC<EnquiryPopupProps> = ({ isSiteReady }) => {
   const pathname = usePathname();
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = useSafeReducedMotion();
 
   const [isOpen, setIsOpen] = useState(false);
   const [preselectedService, setPreselectedService] = useState<string>("");

@@ -2,17 +2,18 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import { BrandLogo } from "@/components/visuals/BrandLogo";
 import { Button } from "@/components/ui/Button";
 import { NAV_LINKS } from "@/data/siteData";
 import { useScrollSpy } from "@/hooks/useScrollSpy";
+import { useSafeReducedMotion } from "@/hooks/useSafeReducedMotion";
 import { cn } from "@/lib/utils";
 
 export const SiteHeader: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = useSafeReducedMotion();
   const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   const sectionIds = ["home", "about", "services", "engine", "process", "work", "contact"];
@@ -161,7 +162,7 @@ export const SiteHeader: React.FC = () => {
                         className={cn("mobile-nav-link", isActive && "active")}
                         onClick={closeMobileMenu}
                       >
-                        <span className="mobile-nav-num">{String(idx + 1).padStart(2, "0")}</span>
+                        <span className="mobile-nav-dot" aria-hidden="true" />
                         <span className="flex-1">{link.label}</span>
                         <span className="arrow text-xs text-[#8eaaff]" aria-hidden="true">
                           ↗

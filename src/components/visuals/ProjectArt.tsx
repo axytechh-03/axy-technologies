@@ -3,6 +3,7 @@
 import React from "react";
 import Image from "next/image";
 import { ProjectConcept } from "@/types";
+import { RevealMask } from "@/components/ui/MotionPrimitives";
 
 interface ProjectArtProps {
   project: ProjectConcept;
@@ -18,7 +19,11 @@ export const ProjectArt: React.FC<ProjectArtProps> = ({
       <div className="project-art-glow" aria-hidden="true" />
 
       {/* Desktop Layer */}
-      <div className="project-browser primary">
+      <RevealMask
+        variant="scale"
+        immediate={featured}
+        className="project-browser primary"
+      >
         <div className="project-browser-top">
           <i />
           <i />
@@ -62,10 +67,15 @@ export const ProjectArt: React.FC<ProjectArtProps> = ({
             </div>
           )}
         </div>
-      </div>
+      </RevealMask>
 
       {/* Overlapping Mobile Device Preview */}
-      <div className="project-mobile-frame">
+      <RevealMask
+        variant="vertical"
+        delay={0.12}
+        immediate={featured}
+        className="project-mobile-frame"
+      >
         <div className="project-mob-notch" />
         <div className="project-mob-screen">
           {project.theme === "bhavatarini" && (
@@ -94,7 +104,7 @@ export const ProjectArt: React.FC<ProjectArtProps> = ({
             </div>
           )}
         </div>
-      </div>
+      </RevealMask>
     </div>
   );
 };

@@ -12,9 +12,10 @@ interface BrandedPageLoaderProps {
 /**
  * BrandedPageLoader
  *
- * Full-screen branded loading experience for AXY Technologies.
- * Renders the authentic original circular AXY emblem asset centred within a
- * Midnight Sapphire orbital aperture with Electric Blue and Violet Aura sweeps.
+ * Brief, refined initial entrance screen for AXY Technologies.
+ * Displays the original circular AXY emblem within a Midnight Sapphire field,
+ * illuminated by a controlled Electric Blue and Violet Aura light sweep,
+ * before dissolving cleanly into the Hero section.
  */
 export function BrandedPageLoader({ onReady }: BrandedPageLoaderProps) {
   const [isVisible, setIsVisible] = useState(() => !hasPlayedInitialLoader);
@@ -41,6 +42,7 @@ export function BrandedPageLoader({ onReady }: BrandedPageLoaderProps) {
     document.body.style.overflow = "hidden";
 
     let unmountTimer: ReturnType<typeof setTimeout> | null = null;
+    let minShowTimer: ReturnType<typeof setTimeout> | null = null;
     let dismissed = false;
 
     const prefersReducedMotion =
@@ -64,24 +66,33 @@ export function BrandedPageLoader({ onReady }: BrandedPageLoaderProps) {
         document.body.style.overflow = prevBodyOverflow;
         setIsVisible(false);
         notifyReady();
-      }, 420);
+      }, 480);
     };
 
     if (document.readyState === "complete") {
-      const frame = requestAnimationFrame(startDismiss);
+      if (prefersReducedMotion) {
+        const frame = requestAnimationFrame(startDismiss);
+        return () => {
+          cancelAnimationFrame(frame);
+          document.body.style.overflow = prevBodyOverflow;
+        };
+      }
+      // Brief non-blocking beat so the entrance light sweep resolves smoothly into the Hero
+      minShowTimer = setTimeout(startDismiss, 240);
       return () => {
-        cancelAnimationFrame(frame);
+        if (minShowTimer) clearTimeout(minShowTimer);
         document.body.style.overflow = prevBodyOverflow;
         if (unmountTimer) clearTimeout(unmountTimer);
       };
     }
 
     window.addEventListener("load", startDismiss, { once: true });
-    const safetyFallback = setTimeout(startDismiss, 2100);
+    const safetyFallback = setTimeout(startDismiss, 1900);
 
     return () => {
       window.removeEventListener("load", startDismiss);
       clearTimeout(safetyFallback);
+      if (minShowTimer) clearTimeout(minShowTimer);
       document.body.style.overflow = prevBodyOverflow;
       if (unmountTimer) clearTimeout(unmountTimer);
     };
@@ -92,120 +103,97 @@ export function BrandedPageLoader({ onReady }: BrandedPageLoaderProps) {
   return (
     <div
       id="axy-branded-loader"
-      className={`fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-[#0B1024] select-none transition-all duration-400 ease-out ${
+      className={`fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-[#0B1024] select-none transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
         isFadingOut
-          ? "opacity-0 pointer-events-none scale-[1.015]"
-          : "opacity-100 pointer-events-auto"
+          ? "opacity-0 pointer-events-none scale-[1.012]"
+          : "opacity-100 pointer-events-auto scale-100"
       }`}
       aria-live="polite"
       aria-busy={!isFadingOut}
       aria-label="Loading AXY Technologies"
       role="status"
     >
+      {/* Subtle Midnight Sapphire & Violet Backdrop Wash */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            "radial-gradient(ellipse 68% 58% at 50% 48%, rgba(65, 105, 245, 0.16) 0%, rgba(145, 99, 245, 0.1) 42%, rgba(11, 16, 36, 0) 76%)",
+        }}
+        aria-hidden="true"
+      />
+
       <div className="relative flex flex-col items-center justify-center">
-        <div className="relative flex items-center justify-center w-[280px] sm:w-[350px] md:w-[400px] aspect-square">
-          {/* Controlled Electric Blue & Violet Aura Radial Illumination */}
+        <div className="relative flex items-center justify-center w-[240px] sm:w-[300px] aspect-square">
+          {/* Controlled Radial Halo */}
           <div
-            className="absolute inset-0 rounded-full pointer-events-none axy-radial-pulse"
+            className="absolute inset-4 rounded-full pointer-events-none axy-radial-pulse"
             style={{
               background:
-                "radial-gradient(circle at 50% 50%, rgba(65, 105, 245, 0.34) 0%, rgba(145, 99, 245, 0.22) 38%, rgba(11, 16, 36, 0) 70%)",
+                "radial-gradient(circle at 50% 50%, rgba(65, 105, 245, 0.28) 0%, rgba(145, 99, 245, 0.16) 44%, rgba(11, 16, 36, 0) 72%)",
             }}
             aria-hidden="true"
           />
 
-          {/* Concentric Circular Technical Rings */}
+          {/* Precision Geometric Framing Rings */}
           <svg
             className="absolute inset-0 w-full h-full pointer-events-none select-none"
-            viewBox="0 0 500 500"
+            viewBox="0 0 400 400"
             fill="none"
             aria-hidden="true"
           >
             <defs>
-              <linearGradient
-                id="axyCircularSweep"
-                x1="0%"
-                y1="0%"
-                x2="100%"
-                y2="100%"
-              >
-                <stop offset="0%" stopColor="#8DB0FF" stopOpacity="0.95" />
-                <stop offset="40%" stopColor="#4169F5" stopOpacity="0.92" />
-                <stop offset="75%" stopColor="#9163F5" stopOpacity="0.55" />
-                <stop offset="100%" stopColor="#4169F5" stopOpacity="0" />
+              <linearGradient id="axyLoaderArcGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#8DB0FF" stopOpacity="0.9" />
+                <stop offset="50%" stopColor="#4169F5" stopOpacity="0.85" />
+                <stop offset="100%" stopColor="#9163F5" stopOpacity="0" />
               </linearGradient>
-
-              <filter
-                id="axyRingGlow"
-                x="-20%"
-                y="-20%"
-                width="140%"
-                height="140%"
-              >
-                <feGaussianBlur stdDeviation="3.5" result="blur" />
-                <feMerge>
-                  <feMergeNode in="blur" />
-                  <feMergeNode in="SourceGraphic" />
-                </feMerge>
-              </filter>
             </defs>
 
             <circle
-              cx="250"
-              cy="250"
-              r="234"
-              stroke="rgba(145, 99, 245, 0.14)"
+              cx="200"
+              cy="200"
+              r="164"
+              stroke="rgba(145, 99, 245, 0.16)"
               strokeWidth="1"
-              strokeDasharray="2 12"
+              strokeDasharray="3 10"
             />
-
             <circle
-              cx="250"
-              cy="250"
-              r="204"
-              stroke="rgba(221, 214, 255, 0.08)"
+              cx="200"
+              cy="200"
+              r="134"
+              stroke="rgba(221, 214, 255, 0.1)"
               strokeWidth="1"
             />
-
             <circle
-              cx="250"
-              cy="250"
-              r="204"
-              stroke="url(#axyCircularSweep)"
-              strokeWidth="2.5"
+              cx="200"
+              cy="200"
+              r="134"
+              stroke="url(#axyLoaderArcGrad)"
+              strokeWidth="1.75"
               strokeLinecap="round"
-              strokeDasharray="205 1100"
-              className="axy-orbit-spin"
-              filter="url(#axyRingGlow)"
-            />
-
-            <circle
-              cx="250"
-              cy="250"
-              r="172"
-              stroke="rgba(65, 105, 245, 0.28)"
-              strokeWidth="1.2"
-              strokeDasharray="4 8"
-              className="axy-orbit-reverse"
+              strokeDasharray="130 720"
+              className="axy-orbit-gentle"
             />
           </svg>
 
-          {/* Original Uploaded Circular AXY Brand Emblem */}
+          {/* Original Circular AXY Emblem + Controlled Electric-Blue / Violet Light Sweep */}
           <div className="relative z-10 flex items-center justify-center axy-emblem-in">
-            <div className="relative w-[132px] h-[132px] sm:w-[154px] sm:h-[154px] rounded-full overflow-hidden ring-2 ring-[#4169F5]/65 shadow-[0_0_52px_rgba(65,105,245,0.48),0_0_24px_rgba(145,99,245,0.3)] bg-white">
+            <div className="relative w-[124px] h-[124px] sm:w-[144px] sm:h-[144px] rounded-full overflow-hidden ring-2 ring-[#4169F5]/65 shadow-[0_0_46px_rgba(65,105,245,0.42),0_0_22px_rgba(145,99,245,0.26)] bg-white">
               <Image
                 src="/brand/axy-logo-mark.jpg"
                 alt="AXY Technologies"
                 fill
-                sizes="160px"
+                sizes="150px"
                 priority
                 className="object-cover scale-[1.03] select-none pointer-events-none"
               />
+              <span className="axy-loader-light-sweep" aria-hidden="true" />
             </div>
           </div>
         </div>
 
-        <p className="mt-2 font-mono text-[10px] tracking-[0.26em] uppercase text-[#B8C6EE] opacity-85">
+        <p className="mt-1 font-mono text-[10px] tracking-[0.26em] uppercase text-[#B8C6EE] opacity-85">
           Your Vision. Built Digitally.
         </p>
       </div>

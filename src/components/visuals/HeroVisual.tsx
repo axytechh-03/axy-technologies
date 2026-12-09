@@ -1,9 +1,10 @@
 "use client";
 
 import React, { useState, useRef, useCallback, useEffect } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import { Code2, TrendingUp, Search, Sparkles } from "lucide-react";
 import { HeroScene3D } from "@/components/visuals/HeroScene3D";
+import { useSafeReducedMotion } from "@/hooks/useSafeReducedMotion";
 
 interface Pathway {
   id: string;
@@ -26,7 +27,7 @@ export const HeroVisual: React.FC = () => {
   const wrapRef = useRef<HTMLDivElement>(null);
   const tagRefs = useRef<Array<HTMLDivElement | null>>([null, null, null, null]);
   const pointerRef = useRef({ x: 0, y: 0 });
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = useSafeReducedMotion();
   const [tilt, setTilt] = useState({ rotateX: 0, rotateY: 0 });
   const [stageGeom, setStageGeom] = useState<StageGeometry>({
     width: 540,
@@ -249,7 +250,7 @@ export const HeroVisual: React.FC = () => {
             <Code2 className="w-3.5 h-3.5" />
           </span>
           <span>
-            <b>01 / BUILD</b>Web experiences
+            <b>BUILD</b>Web experiences
           </span>
         </motion.div>
 
@@ -266,7 +267,7 @@ export const HeroVisual: React.FC = () => {
             <TrendingUp className="w-3.5 h-3.5" />
           </span>
           <span>
-            <b>02 / REACH</b>Digital marketing
+            <b>REACH</b>Digital marketing
           </span>
         </motion.div>
 
@@ -283,7 +284,7 @@ export const HeroVisual: React.FC = () => {
             <Search className="w-3.5 h-3.5" />
           </span>
           <span>
-            <b>03 / DISCOVER</b>Search visibility
+            <b>DISCOVER</b>Search visibility
           </span>
         </motion.div>
 
@@ -300,7 +301,7 @@ export const HeroVisual: React.FC = () => {
             <Sparkles className="w-3.5 h-3.5" />
           </span>
           <span>
-            <b>04 / EXPRESS</b>Brand &amp; creative
+            <b>EXPRESS</b>Brand &amp; creative
           </span>
         </motion.div>
 

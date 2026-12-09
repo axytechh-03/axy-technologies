@@ -25,44 +25,83 @@ export const AboutEcosystemVisual: React.FC = () => {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reducedMotion) return;
 
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        ".eco-scroll-layer-back",
-        { y: 26, opacity: 0.72 },
-        {
-          y: -12,
-          opacity: 1,
-          ease: "none",
-          scrollTrigger: {
-            trigger: stage,
-            start: "top 85%",
-            end: "bottom 25%",
-            scrub: 0.6,
-          },
-        }
-      );
+    const isMobile = window.matchMedia("(max-width: 639px)").matches;
 
-      gsap.fromTo(
-        ".eco-scroll-layer-front",
-        { y: 18 },
-        {
-          y: -20,
-          ease: "none",
-          scrollTrigger: {
-            trigger: stage,
-            start: "top 85%",
-            end: "bottom 25%",
-            scrub: 0.6,
-          },
-        }
-      );
+    const ctx = gsap.context(() => {
+      if (!isMobile) {
+        gsap.fromTo(
+          ".eco-scroll-layer-back",
+          { y: 26, opacity: 0.72, scale: 0.97 },
+          {
+            y: -14,
+            opacity: 1,
+            scale: 1,
+            ease: "none",
+            scrollTrigger: {
+              trigger: stage,
+              start: "top 85%",
+              end: "bottom 25%",
+              scrub: 0.65,
+            },
+          }
+        );
+
+        gsap.fromTo(
+          ".eco-desktop-layer",
+          { y: 14, clipPath: "inset(6% 0 6% 0 round 16px)" },
+          {
+            y: 0,
+            clipPath: "inset(0% 0 0% 0 round 16px)",
+            duration: 0.85,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: stage,
+              start: "top 80%",
+              once: true,
+            },
+          }
+        );
+
+        gsap.fromTo(
+          ".eco-scroll-layer-front",
+          { y: 24, opacity: 0.85 },
+          {
+            y: -20,
+            opacity: 1,
+            ease: "none",
+            scrollTrigger: {
+              trigger: stage,
+              start: "top 85%",
+              end: "bottom 25%",
+              scrub: 0.65,
+            },
+          }
+        );
+      } else {
+        gsap.fromTo(
+          ".eco-layer",
+          { y: 12, opacity: 0.88 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.65,
+            stagger: 0.1,
+            ease: "power2.out",
+            scrollTrigger: {
+              trigger: stage,
+              start: "top 85%",
+              once: true,
+            },
+          }
+        );
+      }
 
       gsap.fromTo(
         ".eco-draw-path",
         { strokeDashoffset: 360 },
         {
           strokeDashoffset: 0,
-          duration: 1.2,
+          duration: 1.1,
           ease: "power2.out",
           scrollTrigger: {
             trigger: stage,

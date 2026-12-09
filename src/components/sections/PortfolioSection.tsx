@@ -2,15 +2,17 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { ArrowUpRight, X, Check } from "lucide-react";
 import { ProjectArt } from "@/components/visuals/ProjectArt";
 import { PROJECTS } from "@/data/siteData";
 import { ProjectConcept } from "@/types";
 import { openEnquiryPopup } from "@/components/ui/EnquiryPopup";
+import { KineticLine, RevealMask } from "@/components/ui/MotionPrimitives";
+import { useSafeReducedMotion } from "@/hooks/useSafeReducedMotion";
 
 export const PortfolioSection: React.FC = () => {
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = useSafeReducedMotion();
   const [activeIdx, setActiveIdx] = useState<number>(0);
   const [selectedProject, setSelectedProject] = useState<ProjectConcept | null>(null);
 
@@ -23,8 +25,10 @@ export const PortfolioSection: React.FC = () => {
           <div>
             <span className="eyebrow light">Our work</span>
             <h2>
-              Digital experiences,{" "}
-              <span className="grad-text">built with intention.</span>
+              <KineticLine delay={0.04}>
+                Digital experiences,{" "}
+                <span className="grad-text">built with intention.</span>
+              </KineticLine>
             </h2>
             <p className="work-copy">
               Explore client platforms and concept architecture crafted across desktop
@@ -36,13 +40,21 @@ export const PortfolioSection: React.FC = () => {
         {/* Asymmetric Interactive Showcase Architecture */}
         <div className="work-showcase">
           <div className="work-stage-panel">
-            <AnimatePresence mode="wait">
+                <AnimatePresence mode="wait">
               <motion.div
                 key={activeProject.id}
-                initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: prefersReducedMotion ? 0 : 0.16, ease: [0.16, 1, 0.3, 1] }}
+                initial={
+                  prefersReducedMotion
+                    ? { opacity: 1 }
+                    : { opacity: 0, y: 10, scale: 0.99 }
+                }
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={
+                  prefersReducedMotion
+                    ? { opacity: 0 }
+                    : { opacity: 0, y: -8, scale: 0.99 }
+                }
+                transition={{ duration: prefersReducedMotion ? 0 : 0.26, ease: [0.16, 1, 0.3, 1] }}
                 className="work-stage-inner"
               >
                 <ProjectArt project={activeProject} featured />
@@ -94,7 +106,7 @@ export const PortfolioSection: React.FC = () => {
                   className={`work-selector-card ${isSelected ? "active" : ""}`}
                 >
                   <div className="work-sel-top">
-                    <span className="work-sel-num">{String(idx + 1).padStart(2, "0")}</span>
+                    <span className="work-sel-marker" aria-hidden="true" />
                     {project.isConcept && (
                       <span className="concept-badge">Concept</span>
                     )}
@@ -162,7 +174,11 @@ export const PortfolioSection: React.FC = () => {
               </div>
 
               {selectedProject.previewImage && (
-                <div className="relative w-full aspect-[16/9] rounded-xl overflow-hidden border border-white/10 mb-5 bg-[#070B19]">
+                <RevealMask
+                  variant="scale"
+                  immediate
+                  className="relative w-full aspect-[16/9] rounded-xl overflow-hidden border border-white/10 mb-5 bg-[#070B19]"
+                >
                   <Image
                     src={selectedProject.previewImage}
                     alt={`${selectedProject.title} preview`}
@@ -170,7 +186,7 @@ export const PortfolioSection: React.FC = () => {
                     sizes="620px"
                     className="object-cover object-top"
                   />
-                </div>
+                </RevealMask>
               )}
 
               <p className="text-sm text-[#c4d0ec] leading-relaxed mb-4">
